@@ -2,17 +2,21 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const line =
-  "Learn which 'fine' means fine and which means fix it by Friday; the second one always arrives with a period.";
+  "Before your first answer at 9:01, ask who checks it at 9:05; the second name quietly rewrites the first.";
 
-if (line.length < 1 || line.length > 140 || /[\r\n]/.test(line)) {
-  console.error(
-    `Invalid entry: ${line.length} characters (must be one line, 1-140 characters).`,
-  );
-  process.exit(1);
+const length = [...line].length;
+if (length < 1 || length > 140) {
+  throw new Error(`Entry must be 1-140 characters, got ${length}`);
+}
+if (line.includes("\n") || line.includes("\r")) {
+  throw new Error("Entry must be a single line with no newline");
+}
+if (line.trim().length === 0) {
+  throw new Error("Entry must not be only whitespace");
 }
 
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), line + "\n", "utf8");
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), line + "\n", "utf8");
 console.log(line);
-console.log(`Characters: ${line.length}`);
+console.log(`Characters: ${[...line].length}`);
